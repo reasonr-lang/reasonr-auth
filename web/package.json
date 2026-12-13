@@ -1,6 +1,6 @@
 {
   "name": "@tycheg/reasonr-auth-web",
-  "version": "0.7.3",
+  "version": "0.7.5",
   "description": "The sign-in portal of the ReasonR authentication module: choose an app, an actor type, a role and a person",
   "license": "Apache-2.0",
   "repository": {

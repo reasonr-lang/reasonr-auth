@@ -15,7 +15,7 @@ Adding it to a project — the model's `reasonr.yaml`:
 
 ```yaml
 requires:
-  github.com/tycheg/reasonr-auth: v0.7.4
+  github.com/tycheg/reasonr-auth: v0.7.5
 ```
 
 `reasonr mod download` downloads the module into the module cache and writes `reasonr.lock`; in a local checkout the module can be substituted with a directory (`replace`).

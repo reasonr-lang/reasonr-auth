@@ -1,0 +1,35 @@
+# The npm packages, published when a release tags this repository: by
+# npm's trusted publishing (no token; this repository and this file are
+# each package's trusted publisher on npmjs.com), with the provenance of
+# this repository. A version already published is left alone, so a release
+# from a person's machine, which publishes it first, does not fail here.
+name: npm
+
+on:
+  push:
+    tags: ["web/v*"]
+
+permissions:
+  contents: read
+  id-token: write
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "26.13.1"
+          registry-url: https://registry.npmjs.org
+      - name: publish
+        run: |
+          for d in web; do
+            name=$(node -p "require('./$d/package.json').name")
+            version=$(node -p "require('./$d/package.json').version")
+            if [ "$(npm view "$name@$version" version 2>/dev/null)" = "$version" ]; then
+              echo "$name@$version is published"
+              continue
+            fi
+            (cd "$d" && npm publish) || [ "$(npm view "$name@$version" version 2>/dev/null)" = "$version" ]
+          done

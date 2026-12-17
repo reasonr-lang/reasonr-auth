@@ -24,6 +24,10 @@ jobs:
           registry-url: https://registry.npmjs.org
       - name: publish
         run: |
+          # A release candidate's tag (vX.Y.Z-rc.N) publishes under next,
+          # never latest; the release deletes it after.
+          tag=latest
+          case "$GITHUB_REF_NAME" in *-rc.*) tag=next ;; esac
           for d in web; do
             name=$(node -p "require('./$d/package.json').name")
             version=$(node -p "require('./$d/package.json').version")
@@ -31,5 +35,5 @@ jobs:
               echo "$name@$version is published"
               continue
             fi
-            (cd "$d" && npm publish) || [ "$(npm view "$name@$version" version 2>/dev/null)" = "$version" ]
+            (cd "$d" && npm publish --tag "$tag") || [ "$(npm view "$name@$version" version 2>/dev/null)" = "$version" ]
           done

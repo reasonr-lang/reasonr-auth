@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Basis** | [Roadmap](https://github.com/tycheg/reasonr-compiler/blob/main/docs/roadmap.md), items 12 and 28.1. The author's requirements of 2026-12-08:<ul><li>a sign-in portal for debugging, tests and demos: choose an app, an actor type, a role, then a concrete actor from a list; it is part of the authentication module;</li><li>the full Keycloak story in the module;</li><li>a new project, whatever its language, always implements sign-in and access again; ReasonR must be the exception;</li><li>the module is universal and delegates to Keycloak as much as it can.</li></ul>The pilot's open item D5 (phone sign-in with an SMS code) |
+| **Basis** | [Roadmap](https://github.com/tycheg/reasonr-compiler/blob/main/docs/roadmap.md), §1 (identity). The author's requirements of 2026-12-08:<ul><li>a sign-in portal for debugging, tests and demos: choose an app, an actor type, a role, then a concrete actor from a list; it is part of the authentication module;</li><li>the full Keycloak story in the module;</li><li>a new project, whatever its language, always implements sign-in and access again; ReasonR must be the exception;</li><li>the module is universal and delegates to Keycloak as much as it can.</li></ul>The pilot's open item D5 (phone sign-in with an SMS code) |
 | **Status** | Approved 2026-12-08; [progress](0035-identity-progress.md) |
 | **Branch** | `identity` |
 

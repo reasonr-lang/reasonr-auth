@@ -53,7 +53,7 @@ actor User
   ## account and sends its email; the person signs in from the link
   @create
   @mcp("Invites a person by email to an app: the identity provider creates their account and emails them a sign-in link. Ask for the email, the person's name and which app.")
-  command(authAdmin) Invite(inviteEmail string, inviteName string?, appName string)
+  command(authAdmin) Invite(@sensitive inviteEmail string, inviteName string?, appName string)
     invited(inviteEmail: inviteEmail, inviteName: inviteName, at: now)
     Identity.invite(userId: id, email: inviteEmail, name: inviteName, appName: appName)
 
@@ -108,7 +108,7 @@ actor User
     forgotten()
 
   @title("Invited")
-  event invited(inviteEmail string, inviteName string?, at timestamp)
+  event invited(@sensitive inviteEmail string?, inviteName string?, at timestamp)
     email = inviteEmail
     name = inviteName
     invitedAt = at

@@ -9,7 +9,7 @@ external(identity) Identity
   ## Create the account of a person invited by email and send the
   ## provider's email: set a password, verify the email; its link leads to
   ## the app
-  request invite(userId User.Id, email string, name string?, appName string)
+  request invite(userId User.Id, @sensitive email string, name string?, appName string)
   ## The person cannot sign in, and their sessions end
   request disable(userId User.Id)
   ## The person can sign in again

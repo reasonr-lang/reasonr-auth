@@ -5,7 +5,7 @@
 COMPILER ?= v0.7.10
 REASONR ?= v0.7.10
 
-.PHONY: check tools web go publish
+.PHONY: check tools web go publish api-diff
 
 check: web go
 	reasonr fmt --check src
@@ -32,3 +32,8 @@ publish:
 tools:
 	go install github.com/tycheg/reasonr-compiler/cmd/reasonr@$(COMPILER)
 	go install github.com/tycheg/reasonr-dist/cmd/reasonrd@$(REASONR)
+
+# The Go API changes since the last release (compiler plan 0056, F3): an
+# incompatible one fails unless a commit says why (Breaks-API: <why>).
+api-diff:
+	ci/api-diff.sh .

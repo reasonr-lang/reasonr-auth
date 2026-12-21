@@ -1,5 +1,7 @@
 # Module: authentication through Keycloak
 
+[![CI](https://github.com/reasonr-lang/reasonr-auth/actions/workflows/ci.yml/badge.svg)](https://github.com/reasonr-lang/reasonr-auth/actions/workflows/ci.yml) [![coverage](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Freasonr-lang%2Freasonr-site%2Fstatus%2Freasonr-auth%2Fcoverage.json)](https://reasonr.dev/status/) [![tests](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Freasonr-lang%2Freasonr-site%2Fstatus%2Freasonr-auth%2Ftests.json)](https://reasonr.dev/status/) [![release](https://img.shields.io/github/v/tag/reasonr-lang/reasonr-auth?filter=v*&label=release)](https://github.com/reasonr-lang/reasonr-auth/tags) [![license](https://img.shields.io/badge/license-Apache--2.0-blue)](LICENSE) [![Go reference](https://pkg.go.dev/badge/github.com/reasonr-lang/reasonr-auth.svg)](https://pkg.go.dev/github.com/reasonr-lang/reasonr-auth)
+
 A ReasonR module (RFC §23.3): it is embedded into a project.
 
 | Part | What it gives |

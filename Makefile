@@ -24,7 +24,7 @@ go:
 web:
 	cd web && npm ci --no-audit --no-fund && npm run typecheck && npm test
 
-# The portal to npmjs.com (an account that owns the @tycheg scope); the
+# The portal to npmjs.com (an account that owns the @reasonr scope); the
 # runtime builds (reasonr-web) take it from there.
 publish:
 	cd web && npm publish

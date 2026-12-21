@@ -11,9 +11,9 @@ import (
 	"testing"
 	"time"
 
-	"github.com/tycheg/reasonr-auth/identity"
-	"github.com/tycheg/reasonr-auth/keycloak"
-	reasonr "github.com/tycheg/reasonr-compiler"
+	"github.com/reasonr-lang/reasonr-auth/identity"
+	"github.com/reasonr-lang/reasonr-auth/keycloak"
+	reasonr "github.com/reasonr-lang/reasonr-compiler"
 )
 
 // keycloakAt is the Keycloak of the module's env/compose.yaml

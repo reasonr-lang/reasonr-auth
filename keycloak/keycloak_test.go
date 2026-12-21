@@ -11,8 +11,8 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/tycheg/reasonr-auth/keycloak"
-	reasonr "github.com/tycheg/reasonr-compiler"
+	"github.com/reasonr-lang/reasonr-auth/keycloak"
+	reasonr "github.com/reasonr-lang/reasonr-compiler"
 )
 
 // admin is the Admin API of the Keycloak at REASONR_KEYCLOAK (the module's

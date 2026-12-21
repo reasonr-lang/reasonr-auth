@@ -6,7 +6,7 @@ import (
 	"strings"
 	"time"
 
-	"github.com/tycheg/reasonr-auth/keycloak"
+	"github.com/reasonr-lang/reasonr-auth/keycloak"
 )
 
 // Poller brings Keycloak's changes to the model (plan 0035, §4.6): an

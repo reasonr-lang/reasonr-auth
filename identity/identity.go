@@ -12,7 +12,7 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/tycheg/reasonr-auth/keycloak"
+	"github.com/reasonr-lang/reasonr-auth/keycloak"
 )
 
 // Service runs Identity's requests.

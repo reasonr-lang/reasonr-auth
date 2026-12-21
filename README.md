@@ -7,7 +7,7 @@ A ReasonR module (RFC §23.3): it is embedded into a project.
 | `src/contexts/Auth` | Bounded context `Auth`: actor `User` — a Keycloak user (the id is the token's `sub`). Its profile comes from the token after each sign-in. An administrator (`authAdmin`) invites, disables, enables, signs out everywhere and deletes. The external system `Identity` does it at Keycloak |
 | `src/apps/Account`, `src/apps/Accounts` | A person's own account (`app(User) Account`), and the people for an administrator (`app(authAdmin) Accounts`) |
 | `identity`, `reasonr-auth serve` | The integration of `Identity` over Keycloak's Admin API (Go), and a whole service of it |
-| `web` | The sign-in portal: npm `@tycheg/reasonr-auth-web` |
+| `web` | The sign-in portal: npm `@reasonr/auth-web` |
 | `keycloak`, `cmd/reasonr-auth` | The realm of a tenant from the model, the Admin API, the demo users (Go) |
 | `env` | Keycloak for development and the tests (`compose.yaml`) |
 
@@ -15,7 +15,7 @@ Adding it to a project — the model's `reasonr.yaml`:
 
 ```yaml
 requires:
-  github.com/tycheg/reasonr-auth: v0.7.11
+  github.com/reasonr-lang/reasonr-auth: v0.7.11
 ```
 
 `reasonr mod download` downloads the module into the module cache and writes `reasonr.lock`; in a local checkout the module can be substituted with a directory (`replace`).
@@ -82,7 +82,7 @@ The engine takes `ui.auth.session.phone`. It texts the code through Twilio Verif
 ### The tool
 
 ```sh
-go install github.com/tycheg/reasonr-auth/cmd/reasonr-auth@latest
+go install github.com/reasonr-lang/reasonr-auth/cmd/reasonr-auth@latest
 reasonr-auth realm --tenant acme --engine https://app.example.com src > realm.json   # the realm, for keycloak-config-cli
 reasonr-auth realm --check realm.json src                                           # CI: did the model change the realm?
 KEYCLOAK_ADMIN_PASSWORD=… reasonr-auth apply --keycloak https://sso.example.com --tenant acme --engine https://app.example.com src
@@ -172,7 +172,7 @@ They then sign in, in this tab or in a new one, so two people can sit side by si
 The engine gives the data: `GET /app/_portal`, `GET /app/_portal/actors`. The runtime builds of reasonr-web (the built-in bundle and `reasonr-ui`) show the portal component:
 
 ```tsx
-import { Portal } from "@tycheg/reasonr-auth-web";
+import { Portal } from "@reasonr/auth-web";
 
 <App primitives={primitives} portal={Portal} />
 ```
@@ -187,13 +187,13 @@ The whole plan, with the Keycloak story, is [plan 0035](docs/plans/0035-identity
 |---|---|
 | `src/contexts/Auth` | Bounded context `Auth`: actor `User`, query `Me`, screen `MyAccount` |
 | `src/apps/Account` | The account app |
-| `web` | The sign-in portal (`@tycheg/reasonr-auth-web`): `src/Portal.tsx`, tests in `test/` |
+| `web` | The sign-in portal (`@reasonr/auth-web`): `src/Portal.tsx`, tests in `test/` |
 | `keycloak` | The realm generator and Keycloak's Admin API (Go); tests against a Keycloak at `REASONR_KEYCLOAK` |
 | `identity` | The integration of `Auth.Identity` over the Admin API (Go); tests against `REASONR_KEYCLOAK` and its Mailpit |
 | `cmd/reasonr-auth` | The tool: `realm`, `apply`, `seed`, `serve` |
 | `env` | Keycloak and Mailpit for development (`compose.yaml`) and tests in Kubernetes (`k8s/`) |
 | `docs/plans` | Plan 0035: identity and access |
-| `reasonr.yaml` | The module: `github.com/tycheg/reasonr-auth` |
+| `reasonr.yaml` | The module: `github.com/reasonr-lang/reasonr-auth` |
 
 ## Development
 

@@ -2,7 +2,7 @@
 
 | | |
 |---|---|
-| **Basis** | [Roadmap](https://github.com/tycheg/reasonr-compiler/blob/main/docs/roadmap.md), §1 (identity). The author's requirements of 2026-12-08:<ul><li>a sign-in portal for debugging, tests and demos: choose an app, an actor type, a role, then a concrete actor from a list; it is part of the authentication module;</li><li>the full Keycloak story in the module;</li><li>a new project, whatever its language, always implements sign-in and access again; ReasonR must be the exception;</li><li>the module is universal and delegates to Keycloak as much as it can.</li></ul>The pilot's open item D5 (phone sign-in with an SMS code) |
+| **Basis** | [Roadmap](https://github.com/reasonr-lang/reasonr-compiler/blob/main/docs/roadmap.md), §1 (identity). The author's requirements of 2026-12-08:<ul><li>a sign-in portal for debugging, tests and demos: choose an app, an actor type, a role, then a concrete actor from a list; it is part of the authentication module;</li><li>the full Keycloak story in the module;</li><li>a new project, whatever its language, always implements sign-in and access again; ReasonR must be the exception;</li><li>the module is universal and delegates to Keycloak as much as it can.</li></ul>The pilot's open item D5 (phone sign-in with an SMS code) |
 | **Status** | Approved 2026-12-08; [progress](0035-identity-progress.md) |
 | **Branch** | `identity` |
 
@@ -42,14 +42,14 @@ reasonr-auth/
   src/               ReasonR: context Auth: actor User and its profile, the external system Identity, the Account app
   keycloak/          Go: the realm of a tenant from the model, the Admin API, the demo users
   integration/       Go, a package for the integration service: Identity over Keycloak's Admin API, event polling
-  web/               npm @tycheg/reasonr-auth-web: the portal
+  web/               npm @reasonr/auth-web: the portal
   env/               the environment: compose for development, Kubernetes manifests
   cmd/reasonr-auth   the CLI: realm, realm --check, apply, seed
 ```
 
 The engine needs no plugin (D8): its `oidc` authentication and its session are plain OpenID Connect.
 
-The project adds `requires: github.com/tycheg/reasonr-auth` and one ACL line per context (`actor Rider = Auth.User`), and keeps declaring its roles and apps. With that, sign-in, registration, invitations, sign-out, deletion, roles and the portal all work.
+The project adds `requires: github.com/reasonr-lang/reasonr-auth` and one ACL line per context (`actor Rider = Auth.User`), and keeps declaring its roles and apps. With that, sign-in, registration, invitations, sign-out, deletion, roles and the portal all work.
 
 ## 3. The sign-in portal
 
@@ -298,7 +298,7 @@ The project's model does not change. A project with any OIDC provider and no mod
 
 | | Question | Recommended | Alternative |
 |---|---|---|---|
-| D1 | Where the portal lives | **Decided:** the module's web package `@tycheg/reasonr-auth-web`, with no dependency on the runtime. The runtime's `App` takes it as `portal`; the built-in bundle and `reasonr-ui` builds pass it. It runs over the engine's neutral portal API | — |
+| D1 | Where the portal lives | **Decided:** the module's web package `@reasonr/auth-web`, with no dependency on the runtime. The runtime's `App` takes it as `portal`; the built-in bundle and `reasonr-ui` builds pass it. It runs over the engine's neutral portal API | — |
 | D2 | The browser session | **Decided:** the engine as BFF: `httpOnly` cookie, refresh and sign-out on the server | — |
 | D3 | Where static roles are given | **Decided:** in Keycloak, by the tenant's administrator in their realm; the model only declares them | — |
 | D4 | Clients | One per app in the tenant's realm: its own registration and sign-in (phone for customers, Keycloak's page for staff) | One for all apps |

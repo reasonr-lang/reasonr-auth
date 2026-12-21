@@ -21,8 +21,8 @@ import (
 	"testing"
 	"time"
 
-	"github.com/tycheg/reasonr-auth/keycloak"
-	reasonr "github.com/tycheg/reasonr-compiler"
+	"github.com/reasonr-lang/reasonr-auth/keycloak"
+	reasonr "github.com/reasonr-lang/reasonr-compiler"
 )
 
 // TestAgents: an AI agent signs in to the engine's MCP server as a person

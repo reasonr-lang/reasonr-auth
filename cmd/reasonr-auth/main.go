@@ -32,9 +32,9 @@ import (
 	"os"
 	"strings"
 
-	"github.com/tycheg/reasonr-auth/identity"
-	"github.com/tycheg/reasonr-auth/keycloak"
-	reasonr "github.com/tycheg/reasonr-compiler"
+	"github.com/reasonr-lang/reasonr-auth/identity"
+	"github.com/reasonr-lang/reasonr-auth/keycloak"
+	reasonr "github.com/reasonr-lang/reasonr-compiler"
 )
 
 func main() {

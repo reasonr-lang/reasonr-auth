@@ -3,8 +3,8 @@ package keycloak_test
 import (
 	"testing"
 
-	"github.com/tycheg/reasonr-auth/keycloak"
-	reasonr "github.com/tycheg/reasonr-compiler"
+	"github.com/reasonr-lang/reasonr-auth/keycloak"
+	reasonr "github.com/reasonr-lang/reasonr-compiler"
 )
 
 // TestGenerate: the module's own model makes a realm with a client per

@@ -6,7 +6,7 @@ import (
 	"os"
 	"testing"
 
-	reasonr "github.com/tycheg/reasonr-compiler"
+	reasonr "github.com/reasonr-lang/reasonr-compiler"
 )
 
 // TestProfile: a realm made whole from its representation, as

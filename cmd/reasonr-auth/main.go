@@ -27,6 +27,7 @@ import (
 	"encoding/json"
 	"flag"
 	"fmt"
+	"io"
 	"log/slog"
 	"net/http"
 	"os"
@@ -37,12 +38,16 @@ import (
 	reasonr "github.com/reasonr-lang/reasonr-compiler"
 )
 
-func main() {
-	if len(os.Args) < 2 {
-		usage()
+func main() { os.Exit(run(os.Args[1:], os.Stdout, os.Stderr)) }
+
+// run is the command with args: its exit code.
+func run(argv []string, stdout, stderr io.Writer) int {
+	if len(argv) < 1 {
+		return usage(stderr)
 	}
-	cmd, args := os.Args[1], os.Args[2:]
-	fs := flag.NewFlagSet(cmd, flag.ExitOnError)
+	cmd, args := argv[0], argv[1:]
+	fs := flag.NewFlagSet(cmd, flag.ContinueOnError)
+	fs.SetOutput(stderr)
 	engine := fs.String("engine", "http://localhost:8080", "the engine's address as browsers see it")
 	internal := fs.String("internal", "", "the engine's address as Keycloak reaches it; --engine by default")
 	tenant := fs.String("tenant", "default", "the tenant: the realm's name")
@@ -60,7 +65,9 @@ func main() {
 	secretEnv := fs.String("secret-env", "REASONR_INTEGRATIONS_SECRET", "serve: the variable with the secret the engine's jwt authentication shares")
 	systemsEnv := fs.String("systems-env", "REASONR_SYSTEMS_SECRET", "realm, apply, serve: the variable with the master secret of the external systems' service accounts")
 	agents := fs.Bool("agents", false, "realm, apply: the public client mcp for AI agents")
-	_ = fs.Parse(args)
+	if err := fs.Parse(args); err != nil {
+		return 2
+	}
 	dir := "src"
 	if fs.NArg() > 0 {
 		dir = fs.Arg(0)
@@ -75,35 +82,73 @@ func main() {
 		opts.SystemSecret = []byte(v)
 	}
 	k := &keycloak.Admin{URL: *kc, User: *admin, Password: os.Getenv("KEYCLOAK_ADMIN_PASSWORD")}
+	fail := func(err error) int {
+		fmt.Fprintln(stderr, "reasonr-auth:", err)
+		return 1
+	}
+	need := func(v, flag string) bool {
+		if v == "" {
+			fmt.Fprintf(stderr, "reasonr-auth: %s is needed\n", flag)
+		}
+		return v != ""
+	}
 	switch cmd {
 	case "realm":
-		data := realmJSON(dir, opts)
+		m, code := build(dir, stderr)
+		if m == nil {
+			return code
+		}
+		data, err := json.MarshalIndent(keycloak.Generate(m, opts), "", "  ")
+		if err != nil {
+			return fail(err)
+		}
+		data = append(data, '\n')
 		if *check != "" {
 			old, err := os.ReadFile(*check)
-			fail(err)
-			if !bytes.Equal(bytes.TrimSpace(old), bytes.TrimSpace(data)) {
-				fmt.Fprintf(os.Stderr, "reasonr-auth: the model changed the realm: regenerate %s (reasonr-auth realm > %s) and apply it\n", *check, *check)
-				os.Exit(1)
+			if err != nil {
+				return fail(err)
 			}
-			return
+			if !bytes.Equal(bytes.TrimSpace(old), bytes.TrimSpace(data)) {
+				fmt.Fprintf(stderr, "reasonr-auth: the model changed the realm: regenerate %s (reasonr-auth realm > %s) and apply it\n", *check, *check)
+				return 1
+			}
+			return 0
 		}
-		_, _ = os.Stdout.Write(data)
+		_, _ = stdout.Write(data)
 	case "apply":
-		need(*kc, "--keycloak")
-		m := build(dir)
+		if !need(*kc, "--keycloak") {
+			return 2
+		}
+		m, code := build(dir, stderr)
+		if m == nil {
+			return code
+		}
 		created, err := k.Apply(ctx, keycloak.Generate(m, opts))
-		fail(err)
-		fmt.Printf("realm %s %s\n", *tenant, map[bool]string{true: "created", false: "updated"}[created])
+		if err != nil {
+			return fail(err)
+		}
+		fmt.Fprintf(stdout, "realm %s %s\n", *tenant, map[bool]string{true: "created", false: "updated"}[created])
 	case "seed":
-		need(*kc, "--keycloak")
-		m := build(dir)
+		if !need(*kc, "--keycloak") {
+			return 2
+		}
+		m, code := build(dir, stderr)
+		if m == nil {
+			return code
+		}
 		people, err := keycloak.People(ctx, *engine, *tenant, nil)
-		fail(err)
+		if err != nil {
+			return fail(err)
+		}
 		added, err := k.AddUsers(ctx, *tenant, keycloak.Seed(people, keycloak.PeopleRoles(m.Schema()), *password))
-		fail(err)
-		fmt.Printf("realm %s: %d users added of %d people, password %q\n", *tenant, added, len(people), *password)
+		if err != nil {
+			return fail(err)
+		}
+		fmt.Fprintf(stdout, "realm %s: %d users added of %d people, password %q\n", *tenant, added, len(people), *password)
 	case "serve":
-		need(*kc, "--keycloak")
+		if !need(*kc, "--keycloak") {
+			return 2
+		}
 		srv := &identity.Server{Service: &identity.Service{Admin: k, Engine: *engine}, Engine: cmpOr(*api, *engine), Token: identity.TestToken}
 		switch {
 		case *testAuth:
@@ -112,16 +157,17 @@ func main() {
 		case os.Getenv(*secretEnv) != "":
 			srv.Token = identity.SecretToken([]byte(os.Getenv(*secretEnv)))
 		default:
-			fmt.Fprintf(os.Stderr, "reasonr-auth: serve answers the engine as the service account of role identity (%s), with the secret its jwt authentication shares (%s), or --test-auth\n", *systemsEnv, *secretEnv)
-			os.Exit(2)
+			fmt.Fprintf(stderr, "reasonr-auth: serve answers the engine as the service account of role identity (%s), with the secret its jwt authentication shares (%s), or --test-auth\n", *systemsEnv, *secretEnv)
+			return 2
 		}
 		// Deletions in Keycloak's console reach the model.
 		go (&identity.Poller{Admin: k, Answer: srv.Answer, Log: slog.Default()}).Run(ctx)
-		fmt.Printf("reasonr-auth: Identity at %s\n", *listen)
-		fail(http.ListenAndServe(*listen, srv))
+		fmt.Fprintf(stdout, "reasonr-auth: Identity at %s\n", *listen)
+		return fail(http.ListenAndServe(*listen, srv))
 	default:
-		usage()
+		return usage(stderr)
 	}
+	return 0
 }
 
 func cmpOr(a, b string) string {
@@ -131,41 +177,21 @@ func cmpOr(a, b string) string {
 	return b
 }
 
-func realmJSON(dir string, o keycloak.Options) []byte {
-	data, err := json.MarshalIndent(keycloak.Generate(build(dir), o), "", "  ")
-	fail(err)
-	return append(data, '\n')
-}
-
-func build(dir string) *reasonr.Model {
+// build is the model in dir; nil — its errors are printed, with the code.
+func build(dir string, stderr io.Writer) (*reasonr.Model, int) {
 	m, err := reasonr.Build(dir, reasonr.Options{})
+	if errs, ok := err.(*reasonr.Errors); ok {
+		_, _ = stderr.Write(errs.Text)
+		return nil, 1
+	}
 	if err != nil {
-		var errs *reasonr.Errors
-		if e, ok := err.(*reasonr.Errors); ok {
-			errs = e
-			_, _ = os.Stderr.Write(errs.Text)
-			os.Exit(1)
-		}
-		fail(err)
+		fmt.Fprintln(stderr, "reasonr-auth:", err)
+		return nil, 1
 	}
-	return m
+	return m, 0
 }
 
-func need(v, flag string) {
-	if v == "" {
-		fmt.Fprintf(os.Stderr, "reasonr-auth: %s is needed\n", flag)
-		os.Exit(2)
-	}
-}
-
-func fail(err error) {
-	if err != nil {
-		fmt.Fprintln(os.Stderr, "reasonr-auth:", err)
-		os.Exit(1)
-	}
-}
-
-func usage() {
-	fmt.Fprintln(os.Stderr, "usage: reasonr-auth realm|apply|seed|serve [flags] [dir]")
-	os.Exit(2)
+func usage(stderr io.Writer) int {
+	fmt.Fprintln(stderr, "usage: reasonr-auth realm|apply|seed|serve [flags] [dir]")
+	return 2
 }

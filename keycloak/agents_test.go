@@ -33,7 +33,7 @@ import (
 // port) and calls the tools with the person's roles. It needs reasonrd
 // (REASONRD, else on PATH).
 func TestAgents(t *testing.T) {
-	k := admin(t)
+	k := realAdmin(t)
 	bin := os.Getenv("REASONRD")
 	if bin == "" {
 		var err error

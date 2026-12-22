@@ -20,18 +20,18 @@ go:
 	go vet ./...
 	go test ./...
 
-# The sign-in portal (web/, npm @tycheg/reasonr-auth-web): types and tests.
+# The sign-in portal (web/, npm @reasonr/auth-web): types and tests.
 web:
 	cd web && npm ci --no-audit --no-fund && npm run typecheck && npm test
 
-# The portal to npmjs.com (an account that owns the @tycheg scope); the
+# The portal to npmjs.com (an account that owns the @reasonr scope); the
 # runtime builds (reasonr-web) take it from there.
 publish:
 	cd web && npm publish
 
 tools:
-	go install github.com/tycheg/reasonr-compiler/cmd/reasonr@$(COMPILER)
-	go install github.com/tycheg/reasonr-dist/cmd/reasonrd@$(REASONR)
+	go install github.com/reasonr-lang/reasonr-compiler/cmd/reasonr@$(COMPILER)
+	go install github.com/reasonr-lang/reasonr-dist/cmd/reasonrd@$(REASONR)
 
 # The Go API changes since the last release (compiler plan 0056, F3): an
 # incompatible one fails unless a commit says why (Breaks-API: <why>).

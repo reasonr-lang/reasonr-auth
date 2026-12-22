@@ -6,7 +6,8 @@ import (
 	"os"
 	"testing"
 
-	reasonr "github.com/tycheg/reasonr-compiler"
+	"github.com/reasonr-lang/reasonr-auth/keycloak/keycloaktest"
+	reasonr "github.com/reasonr-lang/reasonr-compiler"
 )
 
 // TestProfile: a realm made whole from its representation, as
@@ -16,7 +17,7 @@ import (
 func TestProfile(t *testing.T) {
 	kc := os.Getenv("REASONR_KEYCLOAK")
 	if kc == "" {
-		t.Skip("REASONR_KEYCLOAK is not set: no Keycloak to test against")
+		kc = keycloaktest.New(t).URL
 	}
 	k := &Admin{URL: kc, User: "admin", Password: cmpOr(os.Getenv("KEYCLOAK_ADMIN_PASSWORD"), "admin")}
 	ctx := context.Background()

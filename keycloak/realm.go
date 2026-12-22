@@ -10,7 +10,7 @@ import (
 	"slices"
 	"strings"
 
-	reasonr "github.com/tycheg/reasonr-compiler"
+	reasonr "github.com/reasonr-lang/reasonr-compiler"
 )
 
 // Options say where the engine is.

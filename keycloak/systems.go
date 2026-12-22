@@ -14,7 +14,7 @@ import (
 	"sync"
 	"time"
 
-	reasonr "github.com/tycheg/reasonr-compiler"
+	reasonr "github.com/reasonr-lang/reasonr-compiler"
 )
 
 // Machines (plan 0035, K5): an external system answers the engine with a

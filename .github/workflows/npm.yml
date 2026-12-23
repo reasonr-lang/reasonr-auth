@@ -1,13 +1,16 @@
-# The npm packages, published when a release tags this repository: by
-# npm's trusted publishing (no token; this repository and this file are
-# each package's trusted publisher on npmjs.com), with the provenance of
-# this repository. A version already published is left alone, so a release
-# from a person's machine, which publishes it first, does not fail here.
+# The npm package of a release, published as the release built and
+# checked it: the tarball on this repository's GitHub release of the
+# package's own tag (web/vX.Y.Z), which reasonr-release attaches, made
+# once in its commit stage and checked in its acceptance stage — never
+# built again here. By npm's trusted publishing (no token; this
+# repository and this file are the package's trusted publisher on
+# npmjs.com), with the provenance of this repository. A version already
+# published is left alone.
 name: npm
 
 on:
-  push:
-    tags: ["web/v*"]
+  release:
+    types: [published]
 
 permissions:
   contents: read
@@ -16,24 +19,26 @@ permissions:
 jobs:
   publish:
     runs-on: ubuntu-latest
+    if: startsWith(github.event.release.tag_name, 'web/v')
     steps:
-      - uses: actions/checkout@v7
       - uses: actions/setup-node@v7
         with:
           node-version: "26.13.1"
           registry-url: https://registry.npmjs.org
+      - name: the release's tarballs
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}
+        run: gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern '*.tgz' --dir tarballs
       - name: publish
         run: |
-          # A release candidate's tag (vX.Y.Z-rc.N) publishes under next,
-          # never latest; the release deletes it after.
-          tag=latest
-          case "$GITHUB_REF_NAME" in *-rc.*) tag=next ;; esac
-          for d in web; do
-            name=$(node -p "require('./$d/package.json').name")
-            version=$(node -p "require('./$d/package.json').version")
+          set -e
+          for t in tarballs/*.tgz; do
+            name=$(tar -xOzf "$t" package/package.json | node -p 'JSON.parse(require("fs").readFileSync(0)).name')
+            version=$(tar -xOzf "$t" package/package.json | node -p 'JSON.parse(require("fs").readFileSync(0)).version')
             if [ "$(npm view "$name@$version" version 2>/dev/null)" = "$version" ]; then
               echo "$name@$version is published"
               continue
             fi
-            (cd "$d" && npm publish --tag "$tag") || [ "$(npm view "$name@$version" version 2>/dev/null)" = "$version" ]
+            npm publish "$t" --access public || [ "$(npm view "$name@$version" version 2>/dev/null)" = "$version" ]
           done

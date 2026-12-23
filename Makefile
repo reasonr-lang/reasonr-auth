@@ -37,3 +37,23 @@ tools:
 # incompatible one fails unless a commit says why (Breaks-API: <why>).
 api-diff:
 	ci/api-diff.sh .
+
+# The stages of continuous delivery (reasonr-release): commit — the fast
+# checks, no service, run before every commit by .githooks/pre-commit
+# (git config core.hooksPath .githooks) and first in a release, every
+# repository at once; acceptance — the slower checks, against the
+# services (REASONR_TEST_*), after it.
+.PHONY: commit acceptance
+commit:
+	gofmt -l . | (! grep .)
+	go vet ./...
+	go test ./...
+	cd web && npm ci --no-audit --no-fund && npm run typecheck && npm test
+	reasonr fmt --check src
+	reasonr check
+	reasonrd test --driver memory src
+# Against a real Keycloak (REASONR_KEYCLOAK) and through the API.
+acceptance:
+	@test -n "$(REASONR_KEYCLOAK)" || { echo "REASONR_KEYCLOAK: a Keycloak (docker compose -f env/compose.yaml up -d)"; exit 1; }
+	go test -count=1 ./identity ./keycloak
+	reasonrd test --driver api src

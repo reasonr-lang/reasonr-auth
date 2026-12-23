@@ -2,9 +2,7 @@ name: ci
 
 on:
   push:
-    # A release candidate's branch, release-X.Y.Z-rc.N: the release's
-    # checks, against the other repositories at the candidate's version.
-    branches: [main, "release-*-rc.*"]
+    branches: [main]
   pull_request:
   workflow_dispatch:
 
@@ -32,6 +30,9 @@ jobs:
           for i in $(seq 1 90); do curl -sf http://localhost:8180/realms/master >/dev/null && break; sleep 2; done
       - name: format, check, acceptance tests, the realm against Keycloak
         run: make check
+        env:
+          REASONR_KEYCLOAK: http://localhost:8180
+          REASONR_MAILPIT: http://localhost:8025
       - name: the coverage and the tests' numbers for the badges (plan 0061, C3)
         if: github.ref == 'refs/heads/main'
         run: |

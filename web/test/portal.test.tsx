@@ -102,7 +102,7 @@ describe("Portal", () => {
     fireEvent.click(await screen.findByText("Cashier"));
     await waitFor(() => expect(screen.queryByText("Zoe Park")).toBeNull());
     expect(requests.some((r) => r.url.searchParams.get("role") === "r-cash")).toBe(true);
-    fireEvent.click(rr("portal:role:admin"));
+    fireEvent.click(await found("portal:role:admin"));
     fireEvent.click(await screen.findByText("Zoe Park"));
     expect(onSignIn.mock.calls[0][0]).toMatchObject({ app: "Office", roles: ["admin"], actor: { id: "44444444-aaaa-0000-0000-000000000004" } });
   });
@@ -111,8 +111,8 @@ describe("Portal", () => {
     const onSignIn = vi.fn<(c: PortalChoice) => void>();
     render(<Portal app="Office" onSignIn={onSignIn} />);
     fireEvent.click(await screen.findByText("Only a role"));
-    fireEvent.click(rr("portal:role:admin"));
-    fireEvent.click(rr("portal:newtab"));
+    fireEvent.click(await found("portal:role:admin"));
+    fireEvent.click(await found("portal:newtab"));
     expect(onSignIn).toHaveBeenCalledWith({ app: "Office", tenant: "default", mode: "test", roles: ["admin"], newTab: true });
   });
 
@@ -120,7 +120,7 @@ describe("Portal", () => {
     const onSignIn = vi.fn<(c: PortalChoice) => void>();
     render(<Portal app="Rider" onSignIn={onSignIn} />);
     fireEvent.click(await screen.findByText("User (identity)"));
-    fireEvent.click(rr("portal:new"));
+    fireEvent.click(await found("portal:new"));
     const c = onSignIn.mock.calls[0][0];
     expect(c.actor?.type).toBe("Auth.User");
     expect(c.actor?.id).toMatch(/^[0-9a-f-]{36}$/);
@@ -136,7 +136,7 @@ describe("Portal", () => {
     unmount();
     render(<Portal onSignIn={onSignIn} />);
     await screen.findByText("Recent");
-    fireEvent.click(rr("portal:recent").querySelector("button")!);
+    fireEvent.click((await found("portal:recent")).querySelector("button")!);
     expect(onSignIn).toHaveBeenLastCalledWith(expect.objectContaining({ app: "Rider", actor: expect.objectContaining({ label: "Liam Hall" }) }));
   });
 

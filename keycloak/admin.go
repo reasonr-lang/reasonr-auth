@@ -67,10 +67,12 @@ func (k *Admin) signIn(ctx context.Context) error {
 }
 
 // do calls the Admin API: a 2xx answer is decoded into out (if any). An
-// administrator's token lives a minute: a refused one signs in again, once.
+// administrator's token lives a minute, and holds the roles of the realms
+// there were when it was issued: one refused (401, or 403 for a realm made
+// after it) signs in again, once.
 func (k *Admin) do(ctx context.Context, method, path string, in, out any) (int, error) {
 	code, err := k.call(ctx, method, path, in, out)
-	if code == http.StatusUnauthorized {
+	if code == http.StatusUnauthorized || code == http.StatusForbidden {
 		k.mu.Lock()
 		k.token = ""
 		k.mu.Unlock()

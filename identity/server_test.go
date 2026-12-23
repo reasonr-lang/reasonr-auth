@@ -93,7 +93,7 @@ func TestServer(t *testing.T) {
 		}
 		realm := "srv" + strings.ReplaceAll(id()[:8], "-", "")
 		t.Cleanup(func() { _ = k.Delete(context.Background(), realm) })
-		if _, err := k.Apply(ctx, keycloak.Generate(m, keycloak.Options{Tenant: realm, Engine: "http://localhost:8080"})); err != nil {
+		if _, err := k.Apply(ctx, keycloak.Generate(m, keycloak.Options{Tenant: realm, Engine: "http://localhost:8080", SMTP: "mailpit:1025", From: "auth@example.com"})); err != nil {
 			t.Fatal(err)
 		}
 		eng := newEngine(t)

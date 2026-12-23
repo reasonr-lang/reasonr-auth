@@ -1,6 +1,6 @@
 {
   "name": "@reasonr/auth-web",
-  "version": "0.8.0",
+  "version": "0.8.1",
   "description": "The sign-in portal of the ReasonR authentication module: choose an app, an actor type, a role and a person",
   "license": "Apache-2.0",
   "repository": {

@@ -33,7 +33,7 @@ jobs:
       - name: publish
         run: |
           set -e
-          for t in tarballs/*.tgz; do
+          for t in ./tarballs/*.tgz; do # ./: a path, not a GitHub user/repo to npm
             name=$(tar -xOzf "$t" package/package.json | node -p 'JSON.parse(require("fs").readFileSync(0)).name')
             version=$(tar -xOzf "$t" package/package.json | node -p 'JSON.parse(require("fs").readFileSync(0)).version')
             if [ "$(npm view "$name@$version" version 2>/dev/null)" = "$version" ]; then

@@ -111,8 +111,8 @@ describe("Portal", () => {
     const onSignIn = vi.fn<(c: PortalChoice) => void>();
     render(<Portal app="Office" onSignIn={onSignIn} />);
     fireEvent.click(await screen.findByText("Only a role"));
-    fireEvent.click(rr("portal:role:admin"));
-    fireEvent.click(rr("portal:newtab"));
+    fireEvent.click(await found("portal:role:admin"));
+    fireEvent.click(await found("portal:newtab"));
     expect(onSignIn).toHaveBeenCalledWith({ app: "Office", tenant: "default", mode: "test", roles: ["admin"], newTab: true });
   });
 

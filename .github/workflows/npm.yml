@@ -11,6 +11,11 @@ name: npm
 on:
   release:
     types: [published]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: the release's tag whose tarballs to publish again
+        required: true
 
 permissions:
   contents: read
@@ -19,8 +24,12 @@ permissions:
 jobs:
   publish:
     runs-on: ubuntu-latest
-    if: startsWith(github.event.release.tag_name, 'web/v')
+    if: startsWith(github.event.release.tag_name || inputs.tag, 'web/v')
     steps:
+      - uses: actions/checkout@v7 # the publishing script of the tag
+        with:
+          ref: ${{ github.event.release.tag_name || inputs.tag }}
+          sparse-checkout: .github
       - uses: actions/setup-node@v7
         with:
           node-version: "26.13.1"
@@ -28,17 +37,7 @@ jobs:
       - name: the release's tarballs
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ github.event.release.tag_name }}
+          TAG: ${{ github.event.release.tag_name || inputs.tag }}
         run: gh release download "$TAG" --repo "$GITHUB_REPOSITORY" --pattern '*.tgz' --dir tarballs
       - name: publish
-        run: |
-          set -e
-          for t in ./tarballs/*.tgz; do # ./: a path, not a GitHub user/repo to npm
-            name=$(tar -xOzf "$t" package/package.json | node -p 'JSON.parse(require("fs").readFileSync(0)).name')
-            version=$(tar -xOzf "$t" package/package.json | node -p 'JSON.parse(require("fs").readFileSync(0)).version')
-            if [ "$(npm view "$name@$version" version 2>/dev/null)" = "$version" ]; then
-              echo "$name@$version is published"
-              continue
-            fi
-            npm publish "$t" --access public || [ "$(npm view "$name@$version" version 2>/dev/null)" = "$version" ]
-          done
+        run: .github/npm-publish.sh tarballs
